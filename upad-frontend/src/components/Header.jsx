@@ -9,7 +9,7 @@ const navLinks = [
   { href: '#equipo',        label: 'Equipo'        },
 ];
 
-export default function Header() {
+export default function Header({ view, onViewChange }) {
   const [menuOpen,   setMenuOpen]   = useState(false);
   const [scrolled,   setScrolled]   = useState(false);
 
@@ -21,8 +21,16 @@ export default function Header() {
 
   const handleNav = (href) => {
     setMenuOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (view !== 'landing') {
+      onViewChange('landing');
+      setTimeout(() => {
+        const el = document.querySelector(href);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.querySelector(href);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -38,7 +46,10 @@ export default function Header() {
 
           {/* ── Logo ── */}
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => {
+              onViewChange('landing');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             className="flex items-center gap-2 focus:outline-none"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-upad-blue to-upad-light shadow-sm text-white font-extrabold text-lg">
@@ -52,21 +63,38 @@ export default function Header() {
 
           {/* ── Desktop nav ── */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
+            {view === 'landing' ? (
+              <>
+                {navLinks.map((link) => (
+                  <button
+                    key={link.href}
+                    onClick={() => handleNav(link.href)}
+                    className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all duration-200"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  onClick={() => onViewChange('portal')}
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all duration-200"
+                >
+                  🔑 Portal Padres
+                </button>
+                <button
+                  onClick={() => handleNav('#preventa-form')}
+                  className="ml-3 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-black shadow hover:bg-blue-700 hover:shadow-md hover:scale-105 transition-all duration-200"
+                >
+                  🚀 Preventa
+                </button>
+              </>
+            ) : (
               <button
-                key={link.href}
-                onClick={() => handleNav(link.href)}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all duration-200"
+                onClick={() => onViewChange('landing')}
+                className="rounded-full bg-white border border-slate-300 px-5 py-2 text-sm font-medium text-black shadow-sm hover:bg-slate-50 transition-colors"
               >
-                {link.label}
+                ← Volver a la Web
               </button>
-            ))}
-            <button
-              onClick={() => handleNav('#preventa-form')}
-              className="ml-3 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-black shadow hover:bg-blue-700 hover:shadow-md hover:scale-105 transition-all duration-200"
-            >
-              🚀 Preventa
-            </button>
+            )}
           </div>
 
           {/* ── Hamburger ── */}
@@ -88,21 +116,44 @@ export default function Header() {
           }`}
         >
           <div className="flex flex-col gap-1 pt-2 border-t border-slate-100">
-            {navLinks.map((link) => (
+            {view === 'landing' ? (
+              <>
+                {navLinks.map((link) => (
+                  <button
+                    key={link.href}
+                    onClick={() => handleNav(link.href)}
+                    className="text-left rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onViewChange('portal');
+                  }}
+                  className="text-left rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all"
+                >
+                  🔑 Portal Padres
+                </button>
+                <button
+                  onClick={() => handleNav('#preventa-form')}
+                  className="mt-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-medium text-black shadow text-center hover:bg-blue-700 transition-colors"
+                >
+                  🚀 Únete a la Preventa
+                </button>
+              </>
+            ) : (
               <button
-                key={link.href}
-                onClick={() => handleNav(link.href)}
-                className="text-left rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onViewChange('landing');
+                }}
+                className="mt-2 rounded-full bg-white border border-slate-300 px-5 py-3 text-sm font-medium text-black shadow text-center hover:bg-slate-50 transition-colors"
               >
-                {link.label}
+                ← Volver a la Web
               </button>
-            ))}
-            <button
-              onClick={() => handleNav('#preventa-form')}
-              className="mt-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-medium text-black shadow text-center hover:bg-blue-700 transition-colors"
-            >
-              🚀 Únete a la Preventa
-            </button>
+            )}
           </div>
         </div>
       </nav>

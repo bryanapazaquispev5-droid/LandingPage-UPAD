@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 // ── Shared / global ──────────────────────────────────────────────────
 import PlayfulBackground  from './components/PlayfulBackground';
@@ -19,54 +19,63 @@ import TeamSection             from './components/TeamSection';
 import CollaboratorsSection    from './components/CollaboratorsSection';
 import Footer                  from './components/Footer';
 
+// ── Portal Section ───────────────────────────────────────────────────
+import UserPortal              from './components/UserPortal';
+
 function App() {
+  const [view, setView] = useState('landing'); // 'landing' | 'portal'
+
   return (
     <>
       {/* Floating decorative balls — fixed behind every section */}
       <PlayfulBackground />
 
       {/* Sticky navigation */}
-      <Header />
+      <Header view={view} onViewChange={setView} />
 
-      <main>
-        {/* 1. Hero with image carousel */}
-        <Hero />
+      {view === 'portal' ? (
+        <UserPortal onViewChange={setView} />
+      ) : (
+        <main>
+          {/* 1. Hero with image carousel */}
+          <Hero />
 
-        {/* 2. Storytelling / Origin story */}
-        <StorytellingSection />
+          {/* 2. Storytelling / Origin story */}
+          <StorytellingSection />
 
-        {/* 3. How the ecosystem works */}
-        <HowItWorks />
+          {/* 3. How the ecosystem works */}
+          <HowItWorks />
 
-        {/* 4. Key differentiators vs competition */}
-        <DifferentiatorsSection />
+          {/* 4. Key differentiators vs competition */}
+          <DifferentiatorsSection />
 
-        {/* 5. Physical features of the case */}
-        <Features />
+          {/* 5. Physical features of the case */}
+          <Features />
 
-        {/* 6. Product model gallery */}
-        <ModelsSection />
+          {/* 6. Product model gallery */}
+          <ModelsSection />
 
-        {/* 7. Video tutorials */}
-        <TutorialsSection />
+          {/* 7. Video tutorials */}
+          <TutorialsSection />
 
-        {/* 8. Pricing plans */}
-        <PricingSection />
+          {/* 8. Pricing plans */}
+          <PricingSection />
 
-        {/* 9. Scientific backing */}
-        <ScientificBacking />
+          {/* 9. Scientific backing */}
+          <ScientificBacking />
 
-        {/* 10. Pre-sale + Survey multi-step form */}
-        <PresaleForm />
+          {/* 10. Pre-sale + Survey multi-step form */}
+          <PresaleForm />
 
-        {/* 11. Team QUANTIC */}
-        <TeamSection />
+          {/* 11. Team QUANTIC */}
+          <TeamSection />
 
-        {/* 12. Collaborators: Tecsup & FabLab */}
-        <CollaboratorsSection />
-      </main>
+          {/* 12. Collaborators: Tecsup & FabLab */}
+          <CollaboratorsSection />
+        </main>
+      )}
 
-      <Footer />
+      <Footer onViewChange={setView} />
     </>
   );
 }

@@ -30,7 +30,7 @@ const social = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ onViewChange }) {
   return (
     <footer className="bg-slate-900 text-slate-400">
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
@@ -72,8 +72,11 @@ export default function Footer() {
                 <li key={item}>
                   <button
                     onClick={() => {
-                      const el = document.getElementById(item.toLowerCase());
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      onViewChange('landing');
+                      setTimeout(() => {
+                        const el = document.getElementById(item.toLowerCase());
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 50);
                     }}
                     className="hover:text-white transition-colors"
                   >
@@ -81,6 +84,17 @@ export default function Footer() {
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  onClick={() => {
+                    onViewChange('portal');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="hover:text-white transition-colors text-sky-400 font-bold"
+                >
+                  🔑 Portal de Padres (Dashboard)
+                </button>
+              </li>
             </ul>
           </div>
 
