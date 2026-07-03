@@ -141,7 +141,14 @@ export default function UserPortal({ onViewChange }) {
       // 2. Fetch logs_comportamiento
       const qLogs = query(collection(db, 'logs_comportamiento'));
       const resLogs = await getDocs(qLogs);
-      const logsList = resLogs.docs.map(doc => doc.data());
+      const logsList = resLogs.docs.map(doc => {
+        const data = doc.data();
+        let ts = data.timestamp;
+        if (ts && typeof ts.toDate === 'function') {
+          ts = ts.toDate().toLocaleString();
+        }
+        return { ...data, timestamp: ts };
+      });
       setLogs(logsList.length > 0 ? logsList : mockLogs);
 
       // 3. Fetch codigos_vinculacion
