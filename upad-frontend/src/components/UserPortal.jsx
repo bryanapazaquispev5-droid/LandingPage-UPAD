@@ -122,96 +122,111 @@ export default function UserPortal({ onViewChange }) {
 
   // Auth Listener
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (usr) => {
+    let unsubscribeFirestore = null;
+    const unsubscribeAuth = onAuthStateChanged(auth, (usr) => {
       setUser(usr);
       setLoading(false);
       if (usr) {
-        fetchFirestoreData(usr.uid);
+        unsubscribeFirestore = fetchFirestoreData(usr.uid);
+      } else {
+        if (unsubscribeFirestore) unsubscribeFirestore();
       }
     });
-    return () => unsubscribe();
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeFirestore) unsubscribeFirestore();
+    };
   }, []);
 
-  const fetchFirestoreData = async (userId) => {
+  const fetchFirestoreData = (userId) => {
     setDbLoading(true);
+    let isInitialLoad = true;
 
-    // 1 & 2. Fetch routines AND extract logs from the deeply nested structure
-    try {
-      const turns = ['MAÑANA', 'TARDE', 'NOCHE'];
-      const days = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
-      const promises = [];
+    // 1 & 2. Real-time fetch for deeply nested routines/logs
+    const turns = ['MAÑANA', 'TARDE', 'NOCHE'];
+    const days = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+    
+    // We'll store the tasks for each turn-day combination
+    const tasksMap = new Map();
+    const unsubscribes = [];
 
-      turns.forEach(turn => {
-        days.forEach(day => {
-          const docRef = doc(db, 'routines', userId, 'turns', turn, 'days', day);
-          promises.push(getDoc(docRef));
-        });
-      });
-
-      const results = await Promise.all(promises);
+    const recalculateDashboard = () => {
       const extractedLogs = [];
       const extractedRoutines = [];
 
-      results.forEach(docSnap => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          const pathParts = docSnap.ref.path.split('/');
-          const turnName = pathParts[3]; // MAÑANA
-          const dayName = pathParts[5];  // VIERNES
+      tasksMap.forEach((tasks, key) => {
+        const [turnName, dayName] = key.split('-');
+        
+        extractedRoutines.push({
+          id: key,
+          title: `Rutina ${turnName} - ${dayName}`,
+          steps: tasks.map(t => t.actividad).join(' ➡️ '),
+          active: true
+        });
 
-          if (data.tasks && Array.isArray(data.tasks)) {
-            // Add to routines list for the "Rutinas" tab
-            extractedRoutines.push({
-              id: `${turnName}-${dayName}`,
-              title: `Rutina ${turnName} - ${dayName}`,
-              steps: data.tasks.map(t => t.actividad).join(' ➡️ '),
-              active: true
-            });
-
-            // Extract emotions to build the dashboard logs
-            data.tasks.forEach(task => {
-              if (task.emocionesPorDia) {
-                Object.entries(task.emocionesPorDia).forEach(([diaKey, emocion]) => {
-                  extractedLogs.push({
-                    actividadRelacionada: task.actividad,
-                    estadoEmocional: emocion.toLowerCase(),
-                    timestamp: `${diaKey} - ${turnName}`,
-                    completed: task.estadosPorDia ? task.estadosPorDia[diaKey] : false
-                  });
-                });
-              }
+        tasks.forEach(task => {
+          if (task.emocionesPorDia) {
+            Object.entries(task.emocionesPorDia).forEach(([diaKey, emocion]) => {
+              extractedLogs.push({
+                actividadRelacionada: task.actividad,
+                estadoEmocional: emocion.toLowerCase(),
+                timestamp: `${diaKey} - ${turnName}`,
+                completed: task.estadosPorDia ? task.estadosPorDia[diaKey] : false
+              });
             });
           }
-        }
+        });
       });
 
       setRoutines(extractedRoutines);
       setLogs(extractedLogs);
-    } catch (err) {
-      console.error('Error fetching nested routines/logs:', err);
-      setRoutines([]);
-      setLogs([]);
-    }
+      
+      if (isInitialLoad) {
+        setDbLoading(false);
+        isInitialLoad = false;
+      }
+    };
 
-    // 3. Fetch dispositivos_niños (instead of codigos_vinculacion)
-    try {
-      const qDevices = query(collection(db, 'dispositivos_niños'), where('padreId', '==', userId));
-      const resDevices = await getDocs(qDevices);
-      const devicesList = resDevices.docs.map(doc => {
-        const data = doc.data();
+    turns.forEach(turn => {
+      days.forEach(day => {
+        const docRef = doc(db, 'routines', userId, 'turns', turn, 'days', day);
+        const unsub = onSnapshot(docRef, (docSnap) => {
+          const key = `${turn}-${day}`;
+          if (docSnap.exists() && docSnap.data().tasks) {
+            tasksMap.set(key, docSnap.data().tasks);
+          } else {
+            tasksMap.delete(key);
+          }
+          recalculateDashboard();
+        }, (err) => {
+          console.error('Error in routine snapshot:', err);
+        });
+        unsubscribes.push(unsub);
+      });
+    });
+
+    // 3. Real-time fetch for dispositivos_niños
+    const qDevices = query(collection(db, 'dispositivos_niños'), where('padreId', '==', userId));
+    const unsubDevices = onSnapshot(qDevices, (snapshot) => {
+      const devicesList = snapshot.docs.map(docSnap => {
+        const data = docSnap.data();
         let ts = data.ultimaActualizacion;
         if (ts && typeof ts.toDate === 'function') {
           ts = ts.toDate().toLocaleString();
         }
-        return { id: doc.id, ...data, ultimaActualizacion: ts };
+        return { id: docSnap.id, ...data, ultimaActualizacion: ts };
       });
       setPairingCodes(devicesList);
-    } catch (err) {
+    }, (err) => {
       console.error('Error fetching devices:', err);
       setPairingCodes([]);
-    }
+    });
 
-    setDbLoading(false);
+    unsubscribes.push(unsubDevices);
+
+    return () => {
+      unsubscribes.forEach(unsub => unsub());
+    };
   };
 
   const handleAuth = async (e) => {

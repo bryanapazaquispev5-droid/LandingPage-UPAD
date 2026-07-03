@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // ── Shared / global ──────────────────────────────────────────────────
 import PlayfulBackground  from './components/PlayfulBackground';
@@ -23,7 +23,13 @@ import Footer                  from './components/Footer';
 import UserPortal              from './components/UserPortal';
 
 function App() {
-  const [view, setView] = useState('landing'); // 'landing' | 'portal'
+  const [view, setView] = useState(() => localStorage.getItem('upad_current_view') || 'landing');
+
+  useEffect(() => {
+    localStorage.setItem('upad_current_view', view);
+    // Scroll to top when view changes
+    window.scrollTo(0, 0);
+  }, [view]);
 
   return (
     <>
