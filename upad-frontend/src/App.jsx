@@ -23,13 +23,34 @@ import Footer                  from './components/Footer';
 import UserPortal              from './components/UserPortal';
 
 function App() {
-  const [view, setView] = useState(() => localStorage.getItem('upad_current_view') || 'landing');
+  const [view, setView] = useState(() => {
+    if (window.location.pathname.startsWith('/portal')) return 'portal';
+    return localStorage.getItem('upad_current_view') || 'landing';
+  });
 
+  // Sync state to URL and localStorage
   useEffect(() => {
     localStorage.setItem('upad_current_view', view);
-    // Scroll to top when view changes
+    
+    const targetPath = view === 'portal' ? '/portal' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
     window.scrollTo(0, 0);
   }, [view]);
+
+  // Handle browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      if (window.location.pathname.startsWith('/portal')) {
+        setView('portal');
+      } else {
+        setView('landing');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   return (
     <>
