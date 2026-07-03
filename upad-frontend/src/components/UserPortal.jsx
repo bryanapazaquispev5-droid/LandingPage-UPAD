@@ -11,7 +11,9 @@ import {
   query, 
   where, 
   addDoc,
-  serverTimestamp 
+  serverTimestamp,
+  doc,
+  getDoc
 } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
@@ -133,34 +135,61 @@ export default function UserPortal({ onViewChange }) {
   const fetchFirestoreData = async (userId) => {
     setDbLoading(true);
 
-    // 1. Fetch routines
+    // 1 & 2. Fetch routines AND extract logs from the deeply nested structure
     try {
-      const qRoutines = query(collection(db, 'routines'), where('userId', '==', userId));
-      const resRoutines = await getDocs(qRoutines);
-      const routinesList = resRoutines.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setRoutines(routinesList);
-    } catch (err) {
-      console.error('Error fetching routines:', err);
-      setRoutines([]);
-    }
+      const turns = ['MAÑANA', 'TARDE', 'NOCHE'];
+      const days = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+      const promises = [];
 
-    // 2. Fetch logs_comportamiento
-    try {
-      // Fetch all for now to debug schema, since we don't know if it uses padreId or userId
-      const qLogs = query(collection(db, 'logs_comportamiento'));
-      const resLogs = await getDocs(qLogs);
-      const logsList = resLogs.docs.map(doc => {
-        const data = doc.data();
-        let ts = data.timestamp;
-        if (ts && typeof ts.toDate === 'function') {
-          ts = ts.toDate().toLocaleString();
-        }
-        return { ...data, timestamp: ts };
+      turns.forEach(turn => {
+        days.forEach(day => {
+          const docRef = doc(db, 'routines', userId, 'turns', turn, 'days', day);
+          promises.push(getDoc(docRef));
+        });
       });
-      // Filter in memory just in case, but let's show ALL for now so the user can see their 1 activity
-      setLogs(logsList);
+
+      const results = await Promise.all(promises);
+      const extractedLogs = [];
+      const extractedRoutines = [];
+
+      results.forEach(docSnap => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          const pathParts = docSnap.ref.path.split('/');
+          const turnName = pathParts[3]; // MAÑANA
+          const dayName = pathParts[5];  // VIERNES
+
+          if (data.tasks && Array.isArray(data.tasks)) {
+            // Add to routines list for the "Rutinas" tab
+            extractedRoutines.push({
+              id: `${turnName}-${dayName}`,
+              title: `Rutina ${turnName} - ${dayName}`,
+              steps: data.tasks.map(t => t.actividad).join(' ➡️ '),
+              active: true
+            });
+
+            // Extract emotions to build the dashboard logs
+            data.tasks.forEach(task => {
+              if (task.emocionesPorDia) {
+                Object.entries(task.emocionesPorDia).forEach(([diaKey, emocion]) => {
+                  extractedLogs.push({
+                    actividadRelacionada: task.actividad,
+                    estadoEmocional: emocion.toLowerCase(),
+                    timestamp: `${diaKey} - ${turnName}`,
+                    completed: task.estadosPorDia ? task.estadosPorDia[diaKey] : false
+                  });
+                });
+              }
+            });
+          }
+        }
+      });
+
+      setRoutines(extractedRoutines);
+      setLogs(extractedLogs);
     } catch (err) {
-      console.error('Error fetching logs:', err);
+      console.error('Error fetching nested routines/logs:', err);
+      setRoutines([]);
       setLogs([]);
     }
 
@@ -262,9 +291,12 @@ export default function UserPortal({ onViewChange }) {
     return acc;
   }, {});
   const chartData = Object.keys(statusCounts).map(k => ({ name: k, count: statusCounts[k] }));
-  const STATUS_COLORS = { 'Tranquilo': '#22c55e', 'Ansioso': '#eab308', 'Alterado': '#ef4444' };
+  const STATUS_COLORS = { 
+    'Tranquilo': '#22c55e', 'Ansioso': '#eab308', 'Alterado': '#ef4444',
+    'feliz': '#22c55e', 'triste': '#3b82f6', 'enojado': '#ef4444', 'frustrado': '#f97316', 'calmado': '#10b981'
+  };
   const totalLogs = logs.length;
-  const isAnxious = (statusCounts['Alterado'] || 0) > 0;
+  const isAnxiousStatus = (statusCounts['Alterado'] || 0) + (statusCounts['enojado'] || 0) + (statusCounts['frustrado'] || 0) > 0;
 
   return (
     <div className="min-h-screen bg-upad-bg pt-10 pb-20">
@@ -434,8 +466,8 @@ export default function UserPortal({ onViewChange }) {
                     </div>
                     <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                       <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Nivel de Alerta</p>
-                      <p className={`text-3xl font-extrabold mt-2 ${isAnxious ? 'text-red-600' : 'text-emerald-600'}`}>
-                        {isAnxious ? 'Atención' : 'Estable'}
+                      <p className={`text-3xl font-extrabold mt-2 ${isAnxiousStatus ? 'text-red-600' : 'text-emerald-600'}`}>
+                        {isAnxiousStatus ? 'Atención' : 'Estable'}
                       </p>
                       <p className="text-xs text-slate-500 mt-1">Basado en episodios de crisis</p>
                     </div>
@@ -474,28 +506,28 @@ export default function UserPortal({ onViewChange }) {
                       </h3>
                       <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
                         {logs.map((log, index) => {
-                          const isAlert = log.estadoEmocional === 'Alterado';
-                          const isAnxious = log.estadoEmocional === 'Ansioso';
+                          const isAlert = log.estadoEmocional === 'Alterado' || log.estadoEmocional === 'enojado' || log.estadoEmocional === 'frustrado';
+                          const isAnx = log.estadoEmocional === 'Ansioso' || log.estadoEmocional === 'triste';
                           return (
                             <div
                               key={index}
                               className={`flex items-start gap-3 p-3 rounded-2xl border transition-colors ${
                                 isAlert
                                   ? 'bg-red-50 border-red-100 text-red-900'
-                                  : isAnxious
+                                  : isAnx
                                   ? 'bg-amber-50 border-amber-100 text-amber-900'
                                   : 'bg-green-50 border-green-100 text-green-900'
                               }`}
                             >
                               <span className="text-xl mt-0.5">
-                                {isAlert ? '🔴' : isAnxious ? '🟡' : '🟢'}
+                                {isAlert ? '🔴' : isAnx ? '🟡' : '🟢'}
                               </span>
                               <div className="flex-1">
                                 <p className="text-sm font-semibold">
                                   Actividad: <span className="font-bold">{log.actividadRelacionada || 'No especificada'}</span>
                                 </p>
-                                <p className={`text-xs font-bold mt-0.5 ${isAlert ? 'text-red-600' : isAnxious ? 'text-amber-600' : 'text-green-600'}`}>
-                                  {log.estadoEmocional || 'Tranquilo'}
+                                <p className={`text-xs font-bold mt-0.5 capitalize ${isAlert ? 'text-red-600' : isAnx ? 'text-amber-600' : 'text-green-600'}`}>
+                                  {log.estadoEmocional || 'feliz'}
                                 </p>
                                 <p className="text-xs text-slate-500 mt-1 font-mono">{log.timestamp}</p>
                               </div>
