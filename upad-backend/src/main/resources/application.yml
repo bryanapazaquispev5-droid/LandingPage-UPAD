@@ -5,6 +5,10 @@ spring:
   application:
     name: upad-backend
 
+app:
+  cors:
+    allowed-origins: "http://localhost:5173,http://127.0.0.1:5173,https://upad.quanticvision.site,http://upad.quanticvision.site"
+
   # ── Perfil por defecto: H2 en memoria para desarrollo rápido ──
   datasource:
     url: jdbc:h2:mem:upaddb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
