@@ -42,11 +42,25 @@ export default function PresaleForm() {
         setLeadId(data.id ?? null);
         setStep(2);
       } else {
-        const body = await res.json().catch(() => ({}));
-        setError(body.error ?? 'Hubo un error. ¿El correo ya está registrado?');
+        let errorMessage = '';
+        try {
+          const body = await res.json();
+          errorMessage = body.error;
+        } catch {
+          // Si no es JSON (ej. HTML de Nginx 502)
+          errorMessage = `Error del servidor (${res.status} ${res.statusText})`;
+        }
+
+        if (res.status === 409) {
+          setError(errorMessage || 'Este correo electrónico ya se encuentra registrado en la preventa.');
+        } else if (res.status === 400) {
+          setError(errorMessage || 'Los datos enviados son inválidos. Revisa el formato del correo.');
+        } else {
+          setError(errorMessage || `Ocurrió un error en el servidor (Código: ${res.status}).`);
+        }
       }
-    } catch {
-      setError('No se pudo conectar con el servidor. ¿El backend está corriendo?');
+    } catch (err) {
+      setError('No se pudo conectar con el servidor. Por favor, verifica que el backend esté activo.');
     } finally {
       setLoading(false);
     }
