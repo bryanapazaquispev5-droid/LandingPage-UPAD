@@ -146,8 +146,7 @@ export default function UserPortal({ onViewChange }) {
 
     // 2. Fetch logs_comportamiento
     try {
-      // Por ahora trae todos los logs sin filtrar para mostrar en la demo
-      const qLogs = query(collection(db, 'logs_comportamiento'));
+      const qLogs = query(collection(db, 'logs_comportamiento'), where('userId', '==', userId));
       const resLogs = await getDocs(qLogs);
       const logsList = resLogs.docs.map(doc => {
         const data = doc.data();
@@ -165,7 +164,8 @@ export default function UserPortal({ onViewChange }) {
 
     // 3. Fetch codigos_vinculacion
     try {
-      const resCodes = await getDocs(collection(db, 'codigos_vinculacion'));
+      const qCodes = query(collection(db, 'codigos_vinculacion'), where('userId', '==', userId));
+      const resCodes = await getDocs(qCodes);
       const codesList = resCodes.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setPairingCodes(codesList);
     } catch (err) {
