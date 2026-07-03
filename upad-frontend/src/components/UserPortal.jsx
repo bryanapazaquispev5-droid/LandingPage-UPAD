@@ -132,14 +132,21 @@ export default function UserPortal({ onViewChange }) {
 
   const fetchFirestoreData = async (userId) => {
     setDbLoading(true);
+
+    // 1. Fetch routines
     try {
-      // 1. Fetch routines
       const qRoutines = query(collection(db, 'routines'), where('userId', '==', userId));
       const resRoutines = await getDocs(qRoutines);
       const routinesList = resRoutines.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setRoutines(routinesList.length > 0 ? routinesList : mockRoutines);
+      setRoutines(routinesList);
+    } catch (err) {
+      console.error('Error fetching routines:', err);
+      setRoutines([]);
+    }
 
-      // 2. Fetch logs_comportamiento
+    // 2. Fetch logs_comportamiento
+    try {
+      // Por ahora trae todos los logs sin filtrar para mostrar en la demo
       const qLogs = query(collection(db, 'logs_comportamiento'));
       const resLogs = await getDocs(qLogs);
       const logsList = resLogs.docs.map(doc => {
@@ -150,21 +157,23 @@ export default function UserPortal({ onViewChange }) {
         }
         return { ...data, timestamp: ts };
       });
-      setLogs(logsList.length > 0 ? logsList : mockLogs);
+      setLogs(logsList);
+    } catch (err) {
+      console.error('Error fetching logs:', err);
+      setLogs([]);
+    }
 
-      // 3. Fetch codigos_vinculacion
+    // 3. Fetch codigos_vinculacion
+    try {
       const resCodes = await getDocs(collection(db, 'codigos_vinculacion'));
       const codesList = resCodes.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setPairingCodes(codesList.length > 0 ? codesList : mockCodes);
-
+      setPairingCodes(codesList);
     } catch (err) {
-      console.log('Firebase rules blocked or collection empty. Using mock data for demo.', err);
-      setRoutines(mockRoutines);
-      setLogs(mockLogs);
-      setPairingCodes(mockCodes);
-    } finally {
-      setDbLoading(false);
+      console.error('Error fetching codes:', err);
+      setPairingCodes([]);
     }
+
+    setDbLoading(false);
   };
 
   const handleAuth = async (e) => {
