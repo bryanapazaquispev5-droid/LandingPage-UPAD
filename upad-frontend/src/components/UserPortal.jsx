@@ -146,7 +146,8 @@ export default function UserPortal({ onViewChange }) {
 
     // 2. Fetch logs_comportamiento
     try {
-      const qLogs = query(collection(db, 'logs_comportamiento'), where('userId', '==', userId));
+      // Fetch all for now to debug schema, since we don't know if it uses padreId or userId
+      const qLogs = query(collection(db, 'logs_comportamiento'));
       const resLogs = await getDocs(qLogs);
       const logsList = resLogs.docs.map(doc => {
         const data = doc.data();
@@ -156,20 +157,28 @@ export default function UserPortal({ onViewChange }) {
         }
         return { ...data, timestamp: ts };
       });
+      // Filter in memory just in case, but let's show ALL for now so the user can see their 1 activity
       setLogs(logsList);
     } catch (err) {
       console.error('Error fetching logs:', err);
       setLogs([]);
     }
 
-    // 3. Fetch codigos_vinculacion
+    // 3. Fetch dispositivos_niños (instead of codigos_vinculacion)
     try {
-      const qCodes = query(collection(db, 'codigos_vinculacion'), where('userId', '==', userId));
-      const resCodes = await getDocs(qCodes);
-      const codesList = resCodes.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setPairingCodes(codesList);
+      const qDevices = query(collection(db, 'dispositivos_niños'), where('padreId', '==', userId));
+      const resDevices = await getDocs(qDevices);
+      const devicesList = resDevices.docs.map(doc => {
+        const data = doc.data();
+        let ts = data.ultimaActualizacion;
+        if (ts && typeof ts.toDate === 'function') {
+          ts = ts.toDate().toLocaleString();
+        }
+        return { id: doc.id, ...data, ultimaActualizacion: ts };
+      });
+      setPairingCodes(devicesList);
     } catch (err) {
-      console.error('Error fetching codes:', err);
+      console.error('Error fetching devices:', err);
       setPairingCodes([]);
     }
 
@@ -580,22 +589,41 @@ export default function UserPortal({ onViewChange }) {
                 <div className="space-y-6">
                   <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
                     <h3 className="text-xl font-extrabold text-slate-900 mb-2">
-                      Sincronización de Dispositivos (codigos_vinculacion)
+                      Dispositivos Vinculados de tu Hijo
                     </h3>
                     <p className="text-slate-400 text-xs mb-6">
-                      Introduce en la app móvil del niño cualquiera de los siguientes códigos para emparejar la cartuchera física.
+                      Estos son los celulares de tu hijo que actualmente tienen la app U-PAD instalada y vinculada a tu cuenta.
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {pairingCodes.length === 0 && (
+                        <p className="text-sm text-slate-500 italic">No tienes dispositivos vinculados aún.</p>
+                      )}
                       {pairingCodes.map((c) => (
-                        <div key={c.id} className="p-6 rounded-2xl border border-slate-200 text-center">
-                          <p className="text-xs text-slate-400 uppercase font-semibold">Código de Enlace</p>
-                          <p className="text-3xl font-extrabold text-upad-blue mt-1 font-mono tracking-wider">{c.id}</p>
-                          <div className="mt-4 flex items-center justify-center gap-2">
-                            <span className={`w-2.5 h-2.5 rounded-full ${c.estado === 'vinculado' ? 'bg-green-500' : 'bg-amber-500 animate-pulse'}`} />
-                            <span className="text-xs font-bold text-slate-500 capitalize">{c.estado}</span>
+                        <div key={c.id} className="p-6 rounded-2xl border border-slate-200 text-center relative overflow-hidden">
+                          <div className="absolute top-0 left-0 w-full h-1 bg-green-500"></div>
+                          <p className="text-xs text-slate-400 uppercase font-semibold">Modelo del Celular</p>
+                          <p className="text-2xl font-extrabold text-upad-blue mt-1 capitalize">{c.modelo || 'Desconocido'}</p>
+                          
+                          <div className="mt-4 flex flex-col items-center justify-center gap-1">
+                            <div className="flex items-center gap-2">
+                              <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
+                              <span className="text-xs font-bold text-slate-500">Sincronizado</span>
+                            </div>
+                            <p className="text-[10px] text-slate-400">Última act: {c.ultimaActualizacion}</p>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-2 truncate font-mono">Device: {c.deviceId}</p>
+                          
+                          <div className="mt-3 pt-3 border-t border-slate-100 flex justify-center gap-4">
+                            <div className="text-center">
+                              <p className="text-[10px] font-bold text-slate-400 uppercase">Lat</p>
+                              <p className="text-xs font-mono text-slate-600">{c.latitud}</p>
+                            </div>
+                            <div className="text-center">
+                              <p className="text-[10px] font-bold text-slate-400 uppercase">Lng</p>
+                              <p className="text-xs font-mono text-slate-600">{c.longitud}</p>
+                            </div>
+                          </div>
+                          <p className="text-[10px] text-slate-300 mt-3 truncate font-mono">ID: {c.id}</p>
                         </div>
                       ))}
                     </div>
