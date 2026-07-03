@@ -230,7 +230,14 @@ export default function UserPortal({ onViewChange }) {
   };
 
   if (loading) {
-    // --- Dynamic Dashboard Stats ---
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-upad-bg">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-upad-blue"></div>
+      </div>
+    );
+  }
+
+  // --- Dynamic Dashboard Stats ---
   const statusCounts = logs.reduce((acc, log) => {
     const status = log.estadoEmocional || 'Tranquilo';
     acc[status] = (acc[status] || 0) + 1;
@@ -240,13 +247,6 @@ export default function UserPortal({ onViewChange }) {
   const STATUS_COLORS = { 'Tranquilo': '#22c55e', 'Ansioso': '#eab308', 'Alterado': '#ef4444' };
   const totalLogs = logs.length;
   const isAnxious = (statusCounts['Alterado'] || 0) > 0;
-
-  return (
-      <div className="min-h-screen flex items-center justify-center bg-upad-bg">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-upad-blue"></div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-upad-bg pt-10 pb-20">
