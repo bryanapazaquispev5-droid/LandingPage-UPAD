@@ -14,6 +14,7 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts';
 
 // ─── Manual de Usuario HTML/Markdown Content ─────────────────────────
 const manualSections = [
@@ -106,10 +107,10 @@ export default function UserPortal({ onViewChange }) {
   ];
 
   const mockLogs = [
-    { timestamp: 'Hoy, 09:30 AM', event: 'Consulta de pictograma "Clase de Matemáticas"', type: 'info' },
-    { timestamp: 'Hoy, 10:15 AM', event: 'Alerta de Crisis: Cambio imprevisto de docente (Inglés)', type: 'warning' },
-    { timestamp: 'Ayer, 03:00 PM', event: 'Rutina "Almuerzo" completada con éxito', type: 'success' },
-    { timestamp: 'Ayer, 11:00 AM', event: 'Consulta de pictograma "Recreo"', type: 'info' }
+    { timestamp: 'Hoy, 09:30 AM', actividadRelacionada: 'Clase de Matemáticas', estadoEmocional: 'Tranquilo' },
+    { timestamp: 'Hoy, 10:15 AM', actividadRelacionada: 'Inglés', estadoEmocional: 'Alterado' },
+    { timestamp: 'Ayer, 03:00 PM', actividadRelacionada: 'Almuerzo', estadoEmocional: 'Tranquilo' },
+    { timestamp: 'Ayer, 11:00 AM', actividadRelacionada: 'Recreo', estadoEmocional: 'Ansioso' }
   ];
 
   const mockCodes = [
@@ -229,7 +230,18 @@ export default function UserPortal({ onViewChange }) {
   };
 
   if (loading) {
-    return (
+    // --- Dynamic Dashboard Stats ---
+  const statusCounts = logs.reduce((acc, log) => {
+    const status = log.estadoEmocional || 'Tranquilo';
+    acc[status] = (acc[status] || 0) + 1;
+    return acc;
+  }, {});
+  const chartData = Object.keys(statusCounts).map(k => ({ name: k, count: statusCounts[k] }));
+  const STATUS_COLORS = { 'Tranquilo': '#22c55e', 'Ansioso': '#eab308', 'Alterado': '#ef4444' };
+  const totalLogs = logs.length;
+  const isAnxious = (statusCounts['Alterado'] || 0) > 0;
+
+  return (
       <div className="min-h-screen flex items-center justify-center bg-upad-bg">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-upad-blue"></div>
       </div>
@@ -391,48 +403,88 @@ export default function UserPortal({ onViewChange }) {
                   {/* Status card */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Uso de Apoyos Visuales</p>
-                      <p className="text-3xl font-extrabold text-slate-900 mt-2">24 consultas</p>
-                      <p className="text-xs text-green-600 mt-1">📈 +12% respecto a ayer</p>
+                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total de Registros</p>
+                      <p className="text-3xl font-extrabold text-slate-900 mt-2">{totalLogs}</p>
+                      <p className="text-xs text-slate-500 mt-1">Actividades detectadas</p>
                     </div>
                     <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Rutinas Completadas</p>
-                      <p className="text-3xl font-extrabold text-slate-900 mt-2">3 / 4</p>
-                      <p className="text-xs text-slate-400 mt-1">Última: Tarea completada</p>
+                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Estado Dominante</p>
+                      <p className="text-3xl font-extrabold text-slate-900 mt-2 capitalize">
+                        {Object.keys(statusCounts).sort((a,b) => statusCounts[b] - statusCounts[a])[0] || 'N/A'}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">En el historial reciente</p>
                     </div>
                     <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Nivel de Ansiedad Promedio</p>
-                      <p className="text-3xl font-extrabold text-emerald-600 mt-2">Bajo</p>
-                      <p className="text-xs text-slate-400 mt-1">Estable las últimas 48h</p>
+                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Nivel de Alerta</p>
+                      <p className={`text-3xl font-extrabold mt-2 ${isAnxious ? 'text-red-600' : 'text-emerald-600'}`}>
+                        {isAnxious ? 'Atención' : 'Estable'}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Basado en episodios de crisis</p>
                     </div>
                   </div>
 
-                  {/* Behavior logs list */}
-                  <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-                    <h3 className="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
-                      <span>logs_comportamiento</span> Registro de Actividades
-                    </h3>
-                    <div className="space-y-4">
-                      {logs.map((log, index) => (
-                        <div
-                          key={index}
-                          className={`flex items-start gap-4 p-4 rounded-2xl border transition-colors ${
-                            log.type === 'warning'
-                              ? 'bg-amber-50 border-amber-200 text-amber-900'
-                              : log.type === 'success'
-                              ? 'bg-green-50 border-green-200 text-green-900'
-                              : 'bg-slate-50 border-slate-200 text-slate-800'
-                          }`}
-                        >
-                          <span className="text-2xl mt-0.5">
-                            {log.type === 'warning' ? '⚠️' : log.type === 'success' ? '✅' : 'ℹ️'}
-                          </span>
-                          <div className="flex-1">
-                            <p className="text-sm font-semibold">{log.event}</p>
-                            <p className="text-xs text-slate-400 mt-1">{log.timestamp}</p>
-                          </div>
-                        </div>
-                      ))}
+                  {/* Chart and Behavior logs container */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    {/* Recharts Bar Chart */}
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                      <h3 className="text-lg font-extrabold text-slate-900 mb-4">Frecuencia de Estados Emocionales</h3>
+                      <div className="flex-1 w-full min-h-[250px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
+                            <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} allowDecimals={false} />
+                            <Tooltip 
+                              cursor={{fill: '#f8fafc'}}
+                              contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}
+                            />
+                            <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                              {chartData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.name] || '#3b82f6'} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+
+                    {/* Behavior logs list */}
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                      <h3 className="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <span>📝</span> Historial Detallado
+                      </h3>
+                      <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+                        {logs.map((log, index) => {
+                          const isAlert = log.estadoEmocional === 'Alterado';
+                          const isAnxious = log.estadoEmocional === 'Ansioso';
+                          return (
+                            <div
+                              key={index}
+                              className={`flex items-start gap-3 p-3 rounded-2xl border transition-colors ${
+                                isAlert
+                                  ? 'bg-red-50 border-red-100 text-red-900'
+                                  : isAnxious
+                                  ? 'bg-amber-50 border-amber-100 text-amber-900'
+                                  : 'bg-green-50 border-green-100 text-green-900'
+                              }`}
+                            >
+                              <span className="text-xl mt-0.5">
+                                {isAlert ? '🔴' : isAnxious ? '🟡' : '🟢'}
+                              </span>
+                              <div className="flex-1">
+                                <p className="text-sm font-semibold">
+                                  Actividad: <span className="font-bold">{log.actividadRelacionada || 'No especificada'}</span>
+                                </p>
+                                <p className={`text-xs font-bold mt-0.5 ${isAlert ? 'text-red-600' : isAnxious ? 'text-amber-600' : 'text-green-600'}`}>
+                                  {log.estadoEmocional || 'Tranquilo'}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-1 font-mono">{log.timestamp}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
