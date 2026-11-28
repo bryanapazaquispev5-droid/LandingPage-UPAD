@@ -1,7 +1,14 @@
 # Archivos de configuración locales
 application-local.yml
-.env
+.env*
+!.env.example
 
 # Build 
 target/
 *.jar
+node_modules/
+.next/
+out/
+dist/
+*.log
+.vercel/

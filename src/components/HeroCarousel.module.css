@@ -1,0 +1,65 @@
+.preview {
+  container: phone-preview / inline-size;
+  max-width: 42rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-areas:
+    "device device"
+    "routines sync";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  max-width: 18.75rem;
+  margin-inline: auto;
+}
+
+.device {
+  grid-area: device;
+  align-self: center;
+}
+
+.card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  animation: drift 6s ease-in-out infinite;
+}
+
+.routines {
+  grid-area: routines;
+}
+
+.sync {
+  grid-area: sync;
+  animation-duration: 8s;
+  animation-delay: .8s;
+}
+
+@container phone-preview (min-width: 36rem) {
+  .layout {
+    grid-template-areas:
+      ". device ."
+      "routines device ."
+      ". device sync"
+      ". device .";
+    grid-template-columns: minmax(0, 1fr) 18.75rem minmax(0, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    row-gap: 0;
+    max-width: none;
+  }
+
+  .routines {
+    align-self: start;
+    justify-self: end;
+  }
+
+  .sync {
+    align-self: end;
+    justify-self: start;
+  }
+}
+
+@keyframes drift {
+  50% { transform: translateY(-4px); }
+}
