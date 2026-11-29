@@ -1,9 +1,12 @@
 export default function LineChart({ title, points }) {
   const top = 30;
   const bottom = 206;
-  const xPositions = [78, 240, 402];
+  const left = 78;
+  const right = 402;
+  const step = points.length > 1 ? (right - left) / (points.length - 1) : 0;
+  const xPos = (index) => Math.round(left + index * step);
   const y = (value) => bottom - ((value / 100) * (bottom - top));
-  const linePoints = points.map((point, index) => `${xPositions[index]},${y(point.value)}`).join(' ');
+  const linePoints = points.map((point, index) => `${xPos(index)},${y(point.value)}`).join(' ');
 
   return (
     <figure className="line-chart" aria-label={title}>
@@ -16,9 +19,9 @@ export default function LineChart({ title, points }) {
         <polyline className="line-chart__path" points={linePoints} pathLength="1" />
         {points.map((point, index) => (
           <g key={point.label}>
-            <circle className="line-chart__point" cx={xPositions[index]} cy={y(point.value)} r="8" style={{ '--point-color': point.color, '--point-delay': `${index * 150}ms` }} />
-            <text className="line-chart__value" x={xPositions[index]} y={y(point.value) - 17} textAnchor="middle">{point.value}%</text>
-            <text className="line-chart__label" x={xPositions[index]} y="232" textAnchor="middle">{point.shortLabel}</text>
+            <circle className="line-chart__point" cx={xPos(index)} cy={y(point.value)} r="8" style={{ '--point-color': point.color, '--point-delay': `${index * 150}ms` }} />
+            <text className="line-chart__value" x={xPos(index)} y={y(point.value) - 17} textAnchor="middle">{point.value}%</text>
+            <text className="line-chart__label" x={xPos(index)} y="232" textAnchor="middle">{point.shortLabel}</text>
           </g>
         ))}
       </svg>
