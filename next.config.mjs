@@ -42,10 +42,9 @@ const nextConfig = {
     minimumCacheTTL: 86400,
     qualities: [75],
     localPatterns: [
-      { pathname: '/cartuchera1.png', search: '' },
-      { pathname: '/cartuchera2.png', search: '' },
-      { pathname: '/cartuchera3.png', search: '' },
-      { pathname: '/models.png', search: '' },
+      { pathname: '/app-showcase.jpg', search: '' },
+      { pathname: '/app-child-routine.jpg', search: '' },
+      { pathname: '/app-dual-sync.jpg', search: '' },
       { pathname: '/team.png', search: '' },
     ],
   },
