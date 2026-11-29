@@ -18,36 +18,38 @@ export default function StorytellingSection() {
 
               <div className="mt-8 space-y-5 text-lg leading-8 text-slate-600">
                 <p>
-                  Todo comenzó cuando un miembro de nuestro equipo observó cómo un niño con TEA
-                  enfrentaba cada mañana la misma batalla: la incertidumbre de lo que vendría después
-                  en su jornada escolar.
+                  En nuestra investigación con familias de niños con TEA (4 a 12 años) en Arequipa,
+                  descubrimos que la mayoría organiza su día con herramientas generales como WhatsApp
+                  o notas (80.8%) y agendas impresas (73.1%), mientras que el 94.2% nunca ha usado
+                  una aplicación pensada para TEA.
                 </p>
                 <p>
-                  Los tableros de velcro, aunque útiles, no podían actualizarse en tiempo real
-                  cuando el horario cambiaba. Cada imprevisto generaba una crisis que el niño,
-                  su familia y su maestra debían superar juntos, una y otra vez.
+                  Cuando padres o tutores están trabajando fuera de casa, su mayor dificultad es
+                  lograr que el niño cumpla sus actividades (51.9%), saber cómo va su día y
+                  coordinar con otros cuidadores como abuelos, docentes o terapeutas.
                 </p>
                 <p className="font-semibold text-slate-800">
-                  Entonces nos preguntamos: ¿y si la tecnología que ya llevamos en el bolsillo
-                  pudiera ser el puente entre el hogar y el aula?
+                  Como el 75.0% de los niños ya usa celular o tablet con frecuencia, nos propusimos
+                  reunir en una sola app lo que hoy está disperso en varias herramientas.
                 </p>
                 <p>
-                  Así nació <strong className="text-upad-blue">U-PAD</strong>: una app móvil que
-                  convierte un smartphone en un apoyo visual dinámico, discreto y siempre actualizado.
+                  Así nació <strong className="text-upad-blue">U-PAD</strong>, desarrollada por{' '}
+                  <strong>Quantic Inc.</strong>: una app móvil Android ligera y de baja estimulación
+                  que guía al niño paso a paso y mantiene al tutor informado a distancia.
                 </p>
               </div>
 
               <blockquote className="mt-8 border-l-4 border-upad-orange pl-5 italic text-slate-500">
-                “La anticipación no es un lujo para los niños con TEA — es una necesidad fundamental
-                para su autonomía y bienestar.”
+                “El problema no es solo organizar la rutina, sino anticipar los cambios con apoyos
+                visuales claros y simples.”
               </blockquote>
             </div>
 
-            <div className="story-chart-board" aria-label="Gráficas de datos sobre TEA, ansiedad y apoyos visuales">
-              <MetricVisual type="dots" title="🧒 Frecuencia de diagnóstico TEA" value="1 de 36" label="niños tiene diagnóstico TEA" color="#2563eb" />
-              <MetricVisual type="pie" title="😰 Ansiedad por imprevistos" value="70%" label="reporta ansiedad por imprevistos" color="#f97316" percent={70} />
-              <MetricVisual type="multiplier" title="🗂️ Efectividad de apoyos dinámicos" value="3×" label="más efectivos los apoyos dinámicos" color="#10b981" />
-              <MetricVisual type="gauge" title="🏫 Herramientas digitales docentes" value="85%" label="de docentes no tiene herramientas digitales" color="#ec4899" percent={85} />
+            <div className="story-chart-board" aria-label="Datos de la encuesta a cuidadores de niños con TEA en Arequipa">
+              <MetricVisual type="pie" title="📲 Mercado sin apps TEA" value="94.2%" label="nunca ha usado una app para TEA" color="#2563eb" percent={94} />
+              <MetricVisual type="gauge" title="📱 Uso de celular o tablet" value="75.0%" label="niños lo usa siempre o casi siempre" color="#10b981" percent={75} />
+              <MetricVisual type="pie" title="⏰ Reto sin el tutor" value="51.9%" label="dificultad para cumplir actividades" color="#f97316" percent={52} />
+              <MetricVisual type="gauge" title="⭐ Interés en U-PAD" value="96.2%" label="marcó interés 4 o 5 sobre 5" color="#ec4899" percent={96} />
             </div>
           </div>
         </div>

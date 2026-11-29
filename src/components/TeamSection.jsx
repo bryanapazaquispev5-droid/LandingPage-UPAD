@@ -4,33 +4,33 @@ import PlayfulBackground from './PlayfulBackground';
 
 const members = [
   {
-    name:  'Angelo Vargas',
-    role:  'Fundador & Lead Dev',
+    name:  'Angelo Vargas Jucharo',
+    role:  'Desarrollo Android (Kotlin)',
     emoji: '👨‍💻',
     color: 'bg-blue-100 text-blue-700',
   },
   {
-    name:  'Bryan Apaza',
-    role:  'Arquitecto Spring Boot',
+    name:  'Bryan Apaza Quispe',
+    role:  'Arquitectura Cloud & Sync',
     emoji: '⚙️',
     color: 'bg-green-100 text-green-700',
   },
   {
-    name:  'Maria Mansilla',
-    role:  'Diseño UI/UX & React',
+    name:  'Maria Mansilla Tovar',
+    role:  'Diseño UI/UX & Accesibilidad',
     emoji: '🎨',
     color: 'bg-pink-100 text-pink-700',
   },
   {
-    name:  'Cesar Kana',
-    role:  'Investigación TEA',
+    name:  'Cesar Kana Huilcapacco',
+    role:  'Investigación TEA & Validación',
     emoji: '🔬',
     color: 'bg-purple-100 text-purple-700',
   },
   {
-    name:  'Diego Aragon',
-    role:  'Analista de calidad (QA)',
-    emoji: '👤',
+    name:  'Diego Aragon Murillo',
+    role:  'QA, Pruebas & Marketing',
+    emoji: '🧪',
     color: 'bg-teal-100 text-teal-700',
   },
 ];
@@ -47,14 +47,14 @@ export default function TeamSection() {
             👥 Nuestro Equipo
           </span>
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            QUANTIC:{' '}
+            Quantic Inc.:{' '}
             <span className="text-upad-blue">
               Desarrolladores de U-PAD
             </span>
           </h2>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-            Un equipo apasionado por la tecnología inclusiva, comprometido con mejorar
-            la calidad de vida de las familias TEA.
+            Equipo de TECSUP (Arequipa) comprometido con el desarrollo de tecnología inclusiva
+            para apoyar la autonomía y el bienestar de niños con TEA.
           </p>
         </div>
 

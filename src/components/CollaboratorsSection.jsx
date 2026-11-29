@@ -2,18 +2,25 @@ import React from 'react';
 
 const collaborators = [
   {
-    name: 'Tecsup',
-    description: 'Instituto tecnológico que tutoriza y respalda el desarrollo técnico del proyecto.',
+    name: 'TECSUP — Arequipa',
+    description: 'Instituto Superior Tecnológico que respalda el desarrollo del proyecto U-PAD en Diseño y Desarrollo de Software.',
     emoji: '🏛️',
     color: 'bg-blue-50 border-blue-200',
     text: 'text-blue-800',
   },
   {
-    name: 'FabLab',
-    description: 'Laboratorio de fabricación digital aliado del proyecto U-PAD.',
-    emoji: '🔧',
-    color: 'bg-orange-50 border-orange-200',
-    text: 'text-orange-800',
+    name: 'Centros de Terapia Infantil',
+    description: 'Aliados clave para demostraciones BTL, validación clínica de pictogramas y reportes de seguimiento.',
+    emoji: '🧩',
+    color: 'bg-emerald-50 border-emerald-200',
+    text: 'text-emerald-800',
+  },
+  {
+    name: 'Colegios con Inclusión',
+    description: 'Instituciones educativas que integran U-PAD en el aula mediante el plan institucional B2B.',
+    emoji: '🏫',
+    color: 'bg-purple-50 border-purple-200',
+    text: 'text-purple-800',
   },
 ];
 
@@ -31,7 +38,7 @@ export default function CollaboratorsSection() {
             Nuestros Colaboradores 🤝
           </h2>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 max-w-xl mx-auto">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 max-w-4xl mx-auto">
             {collaborators.map((c) => (
               <div
                 key={c.name}

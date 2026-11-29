@@ -11,18 +11,18 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="animate-fade-in">
             <span className="inline-flex items-center gap-2 rounded-full bg-upad-yellow/30 px-4 py-1.5 text-sm font-bold text-amber-700 mb-6 border border-amber-300">
-              🎒 Innovación educativa para niños con TEA
+              📱 App móvil Android para niños con TEA (4 a 12 años)
             </span>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 min-[360px]:text-4xl sm:text-5xl lg:text-6xl leading-tight">
-              Transforma un celular en el{' '}
-              <span className="text-upad-blue">andamiaje cognitivo</span>{' '}
-              de tu hijo
+              <span className="text-upad-blue">Autonomía</span> para ellos,{' '}
+              <span className="text-upad-blue">tranquilidad</span> para ti
             </h1>
 
             <p className="mt-6 text-xl leading-8 text-slate-600">
-              Una app móvil de apoyo visual que organiza rutinas con pictogramas
-              y conecta el hogar con el aula en tiempo real.
+              Aplicación móvil Android (7.0+) que convierte la rutina diaria en pasos visuales con
+              pictogramas, permite registrar emociones, sincroniza el avance con el tutor en tiempo
+              real e integra ubicación GPS con consentimiento.
             </p>
 
             <div className="mt-10 flex flex-col flex-wrap gap-4 text-center sm:flex-row">
@@ -34,7 +34,7 @@ export default function Hero() {
               </a>
               <a
                 href="#app"
-                className="rounded-full border-2 border-blue-600 bg-white px-8 py-4 text-lg font-medium text-black hover:bg-blue-600 hover:border-blue-600 transition-all duration-300"
+                className="rounded-full border-2 border-blue-600 bg-white px-8 py-4 text-lg font-medium text-black hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300"
               >
                 Explorar la app
               </a>
@@ -42,11 +42,13 @@ export default function Hero() {
 
             <ColumnChart
               className="mt-10 max-w-lg rounded-3xl border border-blue-100 bg-white/85 px-4 py-5 shadow-lg shadow-blue-900/5 backdrop-blur sm:px-5"
-              title="Comunidad U-PAD · Personas interesadas en la app"
-              ticks={[0, 50, 100, 150, 200]}
+              title="Encuesta Arequipa (n = 52 cuidadores) · Valoración de U-PAD"
+              ticks={[0, 25, 50, 75, 100]}
               bars={[
-                { emoji: '👨‍👩‍👧', label: 'Familias interesadas', displayValue: '200+', value: 200, max: 200, color: '#2563eb' },
-                { emoji: '🏫', label: 'Docentes registrados', displayValue: '80+', value: 80, max: 200, color: '#a78bfa' },
+                { emoji: '💙', label: 'Interés alto en usarla', displayValue: '96.2%', value: 96, max: 100, color: '#2563eb' },
+                { emoji: '🤖', label: 'Sugerencias con IA', displayValue: '82.7%', value: 83, max: 100, color: '#8b5cf6' },
+                { emoji: '😊', label: 'Registro emocional', displayValue: '63.5%', value: 64, max: 100, color: '#10b981' },
+                { emoji: '📍', label: 'Ubicación GPS', displayValue: '59.6%', value: 60, max: 100, color: '#f97316' },
               ]}
             />
           </div>

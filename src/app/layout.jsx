@@ -4,9 +4,9 @@ import './globals.css';
 const nunito = Nunito({ subsets: ['latin'], display: 'swap', variable: '--font-nunito' });
 
 export const metadata = {
-  title: 'U-PAD | Andamiaje cognitivo para niños con TEA',
+  title: 'U-PAD | Autonomía para ellos, tranquilidad para ti',
   description:
-    'Conoce U-PAD, una app móvil de apoyo visual que organiza rutinas con pictogramas y conecta el hogar con el aula.',
+    'Aplicación móvil Android de Quantic Inc. que organiza la rutina diaria de niños con TEA con pictogramas paso a paso, registro emocional, sincronización tutor-hijo y ubicación GPS con consentimiento.',
   robots: {
     index: true,
     follow: true,
@@ -15,9 +15,9 @@ export const metadata = {
     type: 'website',
     locale: 'es_PE',
     siteName: 'U-PAD',
-    title: 'U-PAD | Andamiaje cognitivo para niños con TEA',
+    title: 'U-PAD | Autonomía para ellos, tranquilidad para ti',
     description:
-      'Una app móvil para apoyar rutinas visuales y conectar el hogar con el aula.',
+      'App móvil Android para niños con TEA (4 a 12 años): agendas visuales por turnos, registro emocional, soporte offline y sincronización con el tutor.',
   },
 };
 

@@ -1,10 +1,11 @@
 import React from 'react';
+import Image from 'next/image';
 
 const appFeatures = [
-  { emoji: '🧩', title: 'Rutinas con pictogramas', description: 'Organiza las actividades del día en secuencias visuales desde tu celular.', color: 'from-upad-blue to-upad-light', accent: 'border-blue-100 bg-blue-50' },
-  { emoji: '⚡', title: 'Cambios en tiempo real', description: 'Actualiza una rutina cuando cambie el horario y comparte la información al instante.', color: 'from-upad-green to-emerald-400', accent: 'border-green-100 bg-green-50' },
-  { emoji: '🏠', title: 'Hogar y aula conectados', description: 'Comparte el acceso con familiares y docentes para acompañar al niño en equipo.', color: 'from-upad-purple to-violet-400', accent: 'border-purple-100 bg-purple-50' },
-  { emoji: '📱', title: 'Desde tu smartphone', description: 'U-PAD aprovecha un celular Android existente, sin hardware especial.', color: 'from-upad-orange to-amber-400', accent: 'border-orange-100 bg-orange-50' },
+  { emoji: '🧩', title: 'Agenda visual por turnos', description: 'Secuencias para mañana, tarde y noche mostrando una actividad a la vez con pictogramas.', color: 'from-upad-blue to-upad-light', accent: 'border-blue-100 bg-blue-50' },
+  { emoji: '😊', title: 'Registro emocional', description: 'Al terminar cada tarea, el niño puede expresar cómo se sintió (función opcional).', color: 'from-upad-green to-emerald-400', accent: 'border-green-100 bg-green-50' },
+  { emoji: '📍', title: 'Ubicación GPS y bloqueo', description: 'Control parental para evitar distracciones y GPS integrado bajo consentimiento del tutor.', color: 'from-upad-purple to-violet-400', accent: 'border-purple-100 bg-purple-50' },
+  { emoji: '📱', title: 'Android ligero y offline', description: 'Compatible desde Android 7.0+ en gama media/baja, con caché para usar con señal débil.', color: 'from-upad-orange to-amber-400', accent: 'border-orange-100 bg-orange-50' },
 ];
 
 export default function Features() {
@@ -27,6 +28,32 @@ export default function Features() {
               <p className="mt-2 text-sm leading-6 text-slate-600">{feature.description}</p>
             </article>
           ))}
+        </div>
+
+        <div className="mt-12 grid items-center gap-8 rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50/70 via-white to-emerald-50/60 p-6 shadow-sm sm:p-8 lg:grid-cols-2">
+          <div>
+            <span className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
+              📱 Experiencia en el hogar y a distancia
+            </span>
+            <h3 className="mt-4 text-2xl font-extrabold text-slate-900">
+              Seguimiento tranquilo mientras el niño sigue su rutina
+            </h3>
+            <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
+              Mientras el niño avanza en su dispositivo con una interfaz minimalista de una tarea a
+              la vez, padres, madres o cuidadores (como abuelos o tutores) reciben el progreso en su
+              celular sin llamadas constantes.
+            </p>
+          </div>
+          <div className="overflow-hidden rounded-2xl border-2 border-white shadow-lg">
+            <Image
+              src="/app-dual-sync.jpg"
+              alt="Madre consultando el avance de la rutina en su celular mientras su hijo usa la tablet con U-PAD"
+              width={1024}
+              height={1024}
+              sizes="(max-width: 1024px) 100vw, 32rem"
+              className="h-64 w-full object-cover sm:h-72"
+            />
+          </div>
         </div>
       </div>
     </section>

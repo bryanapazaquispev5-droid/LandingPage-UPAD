@@ -8,11 +8,11 @@ export default function HeroCarousel() {
           <div className="h-80 w-80 max-w-full rounded-full bg-gradient-to-br from-upad-yellow/40 to-upad-pink/25 blur-3xl" />
         </div>
         <PhonePreview />
-        <PreviewCard className={styles.routines} title="Rutinas visuales" icon="🧩">
-          Organizadas en un solo lugar
+        <PreviewCard className={styles.routines} title="Rutinas por turnos" icon="🧩">
+          Una tarea a la vez
         </PreviewCard>
         <PreviewCard className={styles.sync} title="Sincronización" icon="🔄">
-          Hogar ↔ aula
+          Niño ↔ tutor
         </PreviewCard>
       </div>
     </div>
@@ -50,22 +50,22 @@ function PhonePreview() {
           </div>
 
           {[
-            { icon: '🌅', title: 'Comenzar el día', state: 'Ahora', tone: 'bg-blue-100 text-blue-700' },
-            { icon: '📚', title: 'Actividad escolar', state: 'Siguiente', tone: 'bg-purple-100 text-purple-700' },
-            { icon: '🍎', title: 'Hora de la pausa', state: 'Después', tone: 'bg-orange-100 text-orange-700' },
+            { icon: '🌅', title: 'Despertar', state: 'Completado', tone: 'bg-emerald-100 text-emerald-700' },
+            { icon: '🪥', title: 'Cepillar dientes', state: 'Ahora', tone: 'bg-blue-100 text-blue-700' },
+            { icon: '🏫', title: 'Ir al colegio', state: 'Siguiente', tone: 'bg-purple-100 text-purple-700' },
           ].map((activity, index) => (
-            <div key={activity.title} className={`flex items-center gap-2 rounded-2xl border bg-white p-2 shadow-sm sm:p-3 ${index === 0 ? 'border-blue-200' : 'border-slate-100'}`}>
+            <div key={activity.title} className={`flex items-center gap-2 rounded-2xl border bg-white p-2 shadow-sm sm:p-3 ${index === 1 ? 'border-blue-200' : 'border-slate-100'}`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-xl" aria-hidden="true">{activity.icon}</span>
               <div className="min-w-0 flex-1">
                 <p className="break-words text-xs font-bold text-slate-800">{activity.title}</p>
-                <p className="mt-1 text-[10px] text-slate-400">Rutina con pictogramas</p>
+                <p className="mt-1 text-[10px] text-slate-400">Turno mañana · Pictograma</p>
               </div>
               <span className={`rounded-full px-2 py-1 text-[9px] font-bold ${activity.tone}`}>{activity.state}</span>
             </div>
           ))}
 
           <div className="rounded-2xl bg-blue-50 p-3 text-center">
-            <p className="text-[10px] font-semibold text-upad-blue">Hogar y aula conectados</p>
+            <p className="text-[10px] font-semibold text-upad-blue">Tutor conectado · Caché offline activo</p>
             <div className="mx-auto mt-2 h-1.5 w-3/4 overflow-hidden rounded-full bg-blue-100" aria-hidden="true">
               <span className="app-preview-progress block h-full w-3/4 rounded-full bg-gradient-to-r from-upad-blue to-upad-light" />
             </div>
