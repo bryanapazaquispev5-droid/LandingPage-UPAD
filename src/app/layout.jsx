@@ -1,23 +1,65 @@
 import { Nunito } from 'next/font/google';
+import {
+  OG_DESCRIPTION,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '../lib/site';
 import './globals.css';
 
 const nunito = Nunito({ subsets: ['latin'], display: 'swap', variable: '--font-nunito' });
 
+/** @type {import("next").Metadata} */
 export const metadata = {
-  title: 'U-PAD | Autonomía para ellos, tranquilidad para ti',
-  description:
-    'Aplicación móvil Android de Quantic Inc. que organiza la rutina diaria de niños con TEA con pictogramas paso a paso, registro emocional, sincronización tutor-hijo y ubicación GPS con consentimiento.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: '%s | U-PAD',
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'U-PAD',
+    'TEA',
+    'autismo',
+    'rutinas visuales',
+    'pictogramas',
+    'agenda visual',
+    'registro emocional',
+    'app Android TEA',
+    'Quantic Inc.',
+    'Arequipa',
+  ],
+  authors: [{ name: 'Quantic Inc.' }],
+  creator: 'Quantic Inc.',
+  publisher: 'Quantic Inc.',
+  alternates: {
+    canonical: '/',
+  },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
   openGraph: {
     type: 'website',
     locale: 'es_PE',
-    siteName: 'U-PAD',
-    title: 'U-PAD | Autonomía para ellos, tranquilidad para ti',
-    description:
-      'App móvil Android para niños con TEA (4 a 12 años): agendas visuales por turnos, registro emocional, soporte offline y sincronización con el tutor.',
+    url: '/',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: OG_DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: OG_DESCRIPTION,
   },
 };
 

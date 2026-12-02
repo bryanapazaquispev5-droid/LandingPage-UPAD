@@ -80,14 +80,14 @@ export default function Header() {
         scrolled ? 'bg-white/95 backdrop-blur-md shadow-md' : 'bg-white/80 backdrop-blur-sm'
       }`}
     >
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Navegación principal">
         <div className="flex h-16 items-center justify-between">
           <button
             onClick={() => handleNav()}
             className="flex items-center gap-2 focus:outline-none"
             aria-label="U-PAD, volver al inicio"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-upad-blue to-upad-light shadow-sm text-white font-extrabold text-lg">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-upad-blue to-upad-light shadow-sm text-white font-extrabold text-lg" aria-hidden="true">
               U
             </span>
             <span className="font-extrabold text-xl tracking-tight">
@@ -98,13 +98,17 @@ export default function Header() {
 
           <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => (
-              <button
+              <a
                 key={link.href}
-                onClick={() => handleNav(link.href)}
+                href={link.href}
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleNav(link.href);
+                }}
                 className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all duration-200"
               >
                 {link.label}
-              </button>
+              </a>
             ))}
           </div>
 
@@ -128,13 +132,17 @@ export default function Header() {
         >
           <div className="flex flex-col gap-1 border-t border-slate-100 py-2">
             {navLinks.map((link) => (
-              <button
+              <a
                 key={link.href}
-                onClick={() => handleNav(link.href)}
+                href={link.href}
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleNav(link.href);
+                }}
                 className="text-left rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:text-upad-blue hover:bg-blue-50 transition-all"
               >
                 {link.label}
-              </button>
+              </a>
             ))}
           </div>
         </div>

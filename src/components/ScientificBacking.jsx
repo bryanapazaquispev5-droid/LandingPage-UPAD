@@ -3,7 +3,7 @@ import LineChart from './LineChart';
 
 export default function ScientificBacking() {
   return (
-    <div className="overflow-hidden bg-white py-24 sm:py-32">
+    <section id="respaldo" className="overflow-hidden bg-white py-24 sm:py-32" aria-labelledby="scientific-backing-title">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto grid max-w-2xl grid-cols-1 gap-x-12 gap-y-16 sm:gap-y-20 lg:mx-0 lg:max-w-none lg:grid-cols-2 items-center">
 
@@ -12,7 +12,7 @@ export default function ScientificBacking() {
             <span className="inline-block rounded-full bg-upad-purple/20 px-4 py-1 text-sm font-bold text-purple-700 border border-purple-200 mb-4">
               🔬 Investigación de Mercado
             </span>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 id="scientific-backing-title" className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Validado con familias y{' '}
               <span className="text-upad-purple">
                 especialistas en Arequipa
@@ -52,6 +52,6 @@ export default function ScientificBacking() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

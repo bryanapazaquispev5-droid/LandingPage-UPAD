@@ -56,7 +56,7 @@ export default function Footer() {
           {/* Brand column */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-upad-blue to-upad-light text-white font-extrabold text-lg">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-upad-blue to-upad-light text-white font-extrabold text-lg" aria-hidden="true">
                 U
               </span>
               <span className="font-extrabold text-xl text-white">
@@ -78,7 +78,7 @@ export default function Footer() {
                   aria-label={s.name}
                   className="rounded-full p-2 text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
                 >
-                  {s.icon}
+                  <span aria-hidden="true">{s.icon}</span>
                 </a>
               ))}
             </div>
@@ -86,7 +86,7 @@ export default function Footer() {
 
           {/* Links column */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-4">Navegación</h3>
+            <h2 className="text-sm font-semibold text-white mb-4">Navegación</h2>
             <ul className="space-y-2 text-sm">
               {footerLinks.map((item) => (
                 <li key={item.href}>
@@ -103,9 +103,9 @@ export default function Footer() {
 
           {/* App download column */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-4">La aplicación</h3>
+            <h2 className="text-sm font-semibold text-white mb-4">La aplicación</h2>
             <div className="inline-flex items-center gap-3 bg-white/10 border border-white/20 rounded-2xl px-4 py-3">
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3.18 23.76A1 1 0 014 24a.87.87 0 00.45-.13l10.12-5.75-2.88-2.89zM.31 1.47A1.1 1.1 0 000 2.26v19.48a1.1 1.1 0 00.31.79l.1.1L11 12.12v-.25L.41 1.37zM20.46 10.4l-2.88-1.63-3.23 3.24 3.23 3.24 2.91-1.65a1.32 1.32 0 000-2.29zM4.45.13L14.57 5.88 11.69 8.76 1 3z"/>
               </svg>
               <div>
