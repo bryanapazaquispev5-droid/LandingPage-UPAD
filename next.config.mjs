@@ -38,15 +38,8 @@ const nextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 86400,
+    unoptimized: true,
     qualities: [75],
-    localPatterns: [
-      { pathname: '/app-showcase.jpg', search: '' },
-      { pathname: '/app-child-routine.jpg', search: '' },
-      { pathname: '/app-dual-sync.jpg', search: '' },
-      { pathname: '/team.png', search: '' },
-    ],
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
